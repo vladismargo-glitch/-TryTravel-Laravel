@@ -94,3 +94,71 @@
     outline: 2px solid #174b80;
     outline-offset: 3px;
 }
+
+.comparison-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin: 14px 0;
+}
+
+.comparison-button {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 12px;
+    border: 1px solid #b7c5d4;
+    border-radius: 6px;
+    background: white;
+    color: #174b80;
+    font: inherit;
+    font-size: 14px;
+    font-style: normal;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.comparison-button:hover,
+.comparison-button-selected { background: #e3f2fd; border-color: #174b80; }
+.comparison-button:focus-visible,
+.comparison-scroll:focus-visible { outline: 2px solid #174b80; outline-offset: 2px; }
+.comparison-status { color: #174b80; font-style: normal; }
+.tour-pricing .comparison-form { margin-top: 6px; }
+.auth-container.comparison-container { max-width: 1140px; }
+.comparison-scroll { overflow-x: auto; margin: 14px 0; }
+
+.comparison-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-style: normal;
+    text-align: left;
+}
+
+.comparison-table th,
+.comparison-table td {
+    min-width: 175px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e1e7ed;
+    vertical-align: top;
+}
+
+.comparison-table th:first-child {
+    position: sticky;
+    left: 0;
+    min-width: 86px;
+    background: #f5f7fa;
+}
+
+.comparison-table thead th { background: #f5f7fa; }
+.comparison-table th a { color: #174b80; }
+.comparison-table th img {
+    display: block;
+    width: 100%;
+    max-width: 250px;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 8px;
+    border-radius: 5px;
+    object-fit: cover;
+}

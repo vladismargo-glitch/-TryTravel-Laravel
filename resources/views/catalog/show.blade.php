@@ -42,9 +42,11 @@
                     <p>Дата вылета прошла.</p>
                 @endif
                 @include('catalog.favorite-button')
+                @include('catalog.comparison-button')
             </div>
         </div>
     </div>
+    @include('catalog.comparison-link')
 
     @if ($tour->description !== '')
         <section class="tour-detail-section">

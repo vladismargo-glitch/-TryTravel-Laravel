@@ -1,23 +1,31 @@
 <?php
 
 use App\Http\Controllers\AdminBookingController;
+use App\Http\Controllers\AdminContactController;
 use App\Http\Controllers\AdminPromotionController;
 use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminRoleController;
 use App\Http\Controllers\AdminTourController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\TourCatalogController;
+use App\Http\Controllers\TourComparisonController;
 use App\Http\Controllers\TourReviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect('/index.html'))->name('home');
 Route::get('/promotions.html', [PromotionController::class, 'index'])->name('promotions.index');
+Route::middleware('cache.headers:private;no_store')->group(function () {
+    Route::view('/contacts.html', 'contacts')->name('contacts.show');
+    Route::post('/contacts.html', [ContactController::class, 'store'])
+        ->middleware('throttle:5,1,trytravel-contact')->name('contacts.store');
+});
 Route::middleware('auth.session')->group(function () {
     Route::get('/tours.html', [TourCatalogController::class, 'index'])->name('tours.index');
     Route::get('/tours/{tourId}', [TourCatalogController::class, 'show'])->whereNumber('tourId')->name('tours.show');
@@ -25,6 +33,12 @@ Route::middleware('auth.session')->group(function () {
         ->defaults('section', 'hot')->name('tours.hot');
     Route::get('/newyear-tours.html', [TourCatalogController::class, 'index'])
         ->defaults('section', 'newyear')->name('tours.newyear');
+    Route::get('/compare-tours.html', [TourComparisonController::class, 'index'])
+        ->block()->name('tour-comparison.index');
+    Route::post('/compare-tours/{tourId}', [TourComparisonController::class, 'store'])
+        ->whereNumber('tourId')->block()->name('tour-comparison.store');
+    Route::delete('/compare-tours/{tourId}', [TourComparisonController::class, 'destroy'])
+        ->whereNumber('tourId')->block()->name('tour-comparison.destroy');
 });
 
 Route::middleware('guest')->group(function () {
@@ -118,5 +132,12 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::patch('/{reviewId}', 'update')->whereNumber('reviewId')->name('update');
+        });
+
+    Route::middleware(['can:manage-contact-messages', 'cache.headers:private;no_store'])
+        ->prefix('admin/contacts')->name('admin.contacts.')->controller(AdminContactController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{messageId}', 'show')->whereNumber('messageId')->name('show');
         });
 });

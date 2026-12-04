@@ -37,6 +37,9 @@
                     </a>
                 @endif
                 @include('catalog.favorite-button')
+                @if ($showComparison ?? false)
+                    @include('catalog.comparison-button')
+                @endif
             </div>
         </div>
     </div>

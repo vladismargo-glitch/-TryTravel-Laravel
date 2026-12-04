@@ -42,4 +42,10 @@
             <span>Отзывы</span>
         </a>
     @endcan
+    @can('manage-contact-messages')
+        <a class="account-tab" href="{{ route('admin.contacts.index') }}">
+            <img src="{{ asset('images/Circled Envelope.png') }}" alt="" class="account-tab-icon">
+            <span>Обращения</span>
+        </a>
+    @endcan
 </nav>

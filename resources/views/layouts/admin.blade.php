@@ -28,6 +28,10 @@
             <a href="{{ route('admin.reviews.index') }}"
                 @if (request()->routeIs('admin.reviews.*')) aria-current="true" @endif>Отзывы</a>
         @endcan
+        @can('manage-contact-messages')
+            <a href="{{ route('admin.contacts.index') }}"
+                @if (request()->routeIs('admin.contacts.*')) aria-current="true" @endif>Обращения</a>
+        @endcan
         <a class="admin-nav-account" href="{{ route('account') }}">Личный кабинет</a>
     </nav>
 @endsection

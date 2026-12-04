@@ -91,11 +91,12 @@
             @if ($hasFilters)
                 <p class="catalog-result-count">Найдено предложений: {{ $tours->total() }}</p>
             @endif
+            @include('catalog.comparison-link')
         </section>
 
         <div class="tours-grid">
             @forelse ($tours as $tour)
-                @include('catalog.card', ['tour' => $tour])
+                @include('catalog.card', ['tour' => $tour, 'showComparison' => true])
             @empty
                 <p class="catalog-empty">{{ $hasFilters ? 'По этому запросу туры не найдены.' : 'Здесь пока нет туров.' }}</p>
             @endforelse

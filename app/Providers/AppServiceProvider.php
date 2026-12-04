@@ -21,5 +21,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-promotions', $isAdmin);
         Gate::define('manage-roles', $isAdmin);
         Gate::define('moderate-reviews', $isAdmin);
+        Gate::define('manage-contact-messages', $isAdmin);
     }
 }
