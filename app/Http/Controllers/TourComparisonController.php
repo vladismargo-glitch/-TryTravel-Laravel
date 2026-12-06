@@ -22,7 +22,7 @@ class TourComparisonController extends Controller
         $request->session()->put('tour_comparison', $selected->map(fn (object $tour): string => (string) $tour->tour_id)->all());
 
         return view('catalog.comparison', [
-            'tours' => $selected,
+            'tours' => $selected->map(fn (object $tour) => TourCards::forDisplay($tour, $ids)),
             'removedUnavailable' => $selected->count() < count($ids),
         ]);
     }

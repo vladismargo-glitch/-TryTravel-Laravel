@@ -10,9 +10,21 @@
             @method('PATCH')
         @endif
 
+        @php($selectedType = $values['document_type'] ?? '')
+        <div class="auth-group">
+            <label class="auth-label" for="document_type">Тип документа</label>
+            <select class="auth-input" id="document_type" name="document_type" required
+                @if ($errors->has('document_type')) aria-invalid="true" @endif>
+                <option value="">Выбери тип документа</option>
+                @foreach ($documentTypes as $type)
+                    <option value="{{ $type }}" @selected($selectedType === $type)>{{ $type }}</option>
+                @endforeach
+            </select>
+            <small>Для паспорта РФ введи 4 цифры серии и 6 цифр номера, для загранпаспорта РФ — 2 цифры серии и 7 цифр номера.</small>
+        </div>
+
         @foreach ([
-            'document_type' => ['Тип документа', 'text', 80, true],
-            'series' => ['Серия', 'text', 30, false],
+            'series' => ['Серия', 'text', 30, ! $document || in_array($document->document_type, $passportTypes, true)],
             'number' => ['Номер', 'text', 40, true],
             'issued_at' => ['Дата выдачи', 'date', null, false],
             'expires_at' => ['Действителен до', 'date', null, false],
@@ -23,7 +35,9 @@
                 <input class="auth-input" type="{{ $type }}" id="{{ $field }}" name="{{ $field }}"
                     value="{{ is_string($value) ? $value : '' }}"
                     @if ($maxLength) maxlength="{{ $maxLength }}" @endif
-                    @if ($field === 'document_type') placeholder="Например, загранпаспорт" @endif
+                    @if (in_array($field, ['series', 'number'], true) && (! $document || in_array($selectedType, $passportTypes, true))) inputmode="numeric" @endif
+                    @if ($type === 'date') min="1000-01-01" @endif
+                    @if ($field === 'issued_at') max="{{ $latestIssueDate }}" @endif
                     @if ($errors->has($field)) aria-invalid="true" @endif
                     @required($required)>
             </div>

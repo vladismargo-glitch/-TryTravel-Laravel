@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
 use App\Queries\TourCards;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 
@@ -29,10 +30,12 @@ class AdminBookingController extends Controller
     {
         $booking = $this->bookings()
             ->addSelect('users.email', 'users.phone', 'tours.departure_city')
-            ->where('bookings.booking_id', $bookingId)->first();
-        abort_if($booking === null, 404);
+            ->whereKey($bookingId)->firstOrFail();
 
-        return view('admin.bookings.show', ['booking' => $booking]);
+        return view('admin.bookings.show', [
+            'booking' => $booking,
+            'canConfirm' => $booking->canBeConfirmed(),
+        ]);
     }
 
     public function confirm(string $bookingId): RedirectResponse
@@ -65,7 +68,7 @@ class AdminBookingController extends Controller
 
     private function bookings(): Builder
     {
-        return DB::table('bookings')
+        return Booking::query()
             ->join('users', 'users.user_id', '=', 'bookings.user_id')
             ->join('tours', 'tours.tour_id', '=', 'bookings.tour_id')
             ->select('bookings.booking_id', 'bookings.checking', 'bookings.created_at',

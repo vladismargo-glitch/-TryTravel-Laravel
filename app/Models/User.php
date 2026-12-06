@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
@@ -20,4 +21,14 @@ class User extends Authenticatable
     ];
 
     protected $hidden = ['password_hash'];
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(UserDocument::class, 'user_id');
+    }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'user_id');
+    }
 }

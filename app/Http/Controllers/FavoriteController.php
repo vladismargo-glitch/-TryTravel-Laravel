@@ -18,7 +18,8 @@ class FavoriteController extends Controller
             ->selectRaw('1 AS is_favorite')
             ->orderByDesc('favorites.added_at')
             ->orderByDesc('tours.tour_id')
-            ->paginate(12);
+            ->paginate(12)
+            ->through(fn (object $tour) => TourCards::forDisplay($tour));
 
         if ($tours->currentPage() > $tours->lastPage()) {
             return redirect()->to($tours->url($tours->lastPage()));

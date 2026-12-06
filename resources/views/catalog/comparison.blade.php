@@ -52,7 +52,7 @@
                         @foreach ($tours as $tour)
                             <td>{{ $tour->departure_city }}<br>
                                 <time datetime="{{ $tour->departure_date }}">{{ \Illuminate\Support\Carbon::parse($tour->departure_date)->format('d.m.Y') }}</time>
-                                @unless (\App\Queries\TourCards::isBookable($tour))
+                                @unless ($tour->bookable)
                                     <br><small>Дата вылета прошла</small>
                                 @endunless
                             </td>

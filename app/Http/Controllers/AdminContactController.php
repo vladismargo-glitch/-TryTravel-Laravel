@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ContactMessage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
 
 class AdminContactController extends Controller
 {
     public function index(): View|RedirectResponse
     {
-        $messages = DB::table('contact_messages')->orderByDesc('message_id')->paginate(12);
+        $messages = ContactMessage::query()->orderByDesc('message_id')->paginate(12);
 
         if ($messages->currentPage() > $messages->lastPage()) {
             return redirect()->to($messages->url($messages->lastPage()));
@@ -21,9 +21,6 @@ class AdminContactController extends Controller
 
     public function show(string $messageId): View
     {
-        $message = DB::table('contact_messages')->where('message_id', $messageId)->first();
-        abort_if($message === null, 404);
-
-        return view('admin.contacts.show', ['message' => $message]);
+        return view('admin.contacts.show', ['message' => ContactMessage::findOrFail($messageId)]);
     }
 }

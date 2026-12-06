@@ -19,10 +19,10 @@ use App\Http\Controllers\TourComparisonController;
 use App\Http\Controllers\TourReviewController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect('/index.html'))->name('home');
+Route::redirect('/', '/index.html')->name('home');
 Route::get('/promotions.html', [PromotionController::class, 'index'])->name('promotions.index');
 Route::middleware('cache.headers:private;no_store')->group(function () {
-    Route::view('/contacts.html', 'contacts')->name('contacts.show');
+    Route::get('/contacts.html', [ContactController::class, 'show'])->name('contacts.show');
     Route::post('/contacts.html', [ContactController::class, 'store'])
         ->middleware('throttle:5,1,trytravel-contact')->name('contacts.store');
 });
@@ -41,7 +41,7 @@ Route::middleware('auth.session')->group(function () {
         ->whereNumber('tourId')->block()->name('tour-comparison.destroy');
 });
 
-Route::middleware('guest')->group(function () {
+Route::middleware(['guest', 'cache.headers:private;no_store'])->group(function () {
     Route::view('/register.html', 'register')->name('register');
     Route::view('/login.html', 'login')->name('login');
     Route::post('/register.html', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.submit');
@@ -58,7 +58,7 @@ Route::middleware('guest')->group(function () {
         ->whereNumber('resetId')->middleware('throttle:10,1,trytravel-reset-save')->name('password.update');
 });
 
-Route::middleware(['auth', 'auth.session'])->group(function () {
+Route::middleware(['auth', 'auth.session', 'cache.headers:private;no_store'])->group(function () {
     Route::get('/personal-account.html', [BookingController::class, 'index'])->name('account');
     Route::get('/profile.html', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile.html', [ProfileController::class, 'update'])->name('profile.update');
@@ -75,7 +75,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         ->whereNumber('tourId')->name('favorites.store');
     Route::delete('/favorites/{tourId}', [FavoriteController::class, 'destroy'])
         ->whereNumber('tourId')->name('favorites.destroy');
-    Route::middleware('cache.headers:private;no_store')->controller(DocumentController::class)->group(function () {
+    Route::controller(DocumentController::class)->group(function () {
         Route::get('/documents.html', 'index')->name('documents');
         Route::get('/documents/new', 'create')->name('documents.create');
         Route::post('/documents', 'store')->name('documents.store');
@@ -87,57 +87,61 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     });
     Route::view('/logout.html', 'logout')->name('logout');
     Route::post('/logout.html', [AuthController::class, 'logout'])->name('logout.submit');
-
-    Route::middleware(['can:manage-bookings', 'cache.headers:private;no_store'])
-        ->prefix('admin/bookings')->name('admin.bookings.')->controller(AdminBookingController::class)
-        ->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::get('/{bookingId}', 'show')->whereNumber('bookingId')->name('show');
-            Route::patch('/{bookingId}', 'confirm')->whereNumber('bookingId')->name('confirm');
-        });
-
-    Route::middleware('can:manage-catalog')->prefix('admin/tours')->name('admin.tours.')
-        ->controller(AdminTourController::class)->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::get('/new', 'create')->name('create');
-            Route::post('/', 'store')->name('store');
-            Route::get('/{tourId}/edit', 'edit')->whereNumber('tourId')->name('edit');
-            Route::patch('/{tourId}', 'update')->whereNumber('tourId')->name('update');
-            Route::get('/{tourId}/archive', 'confirmArchive')->whereNumber('tourId')->name('confirm-archive');
-            Route::delete('/{tourId}', 'archive')->whereNumber('tourId')->name('archive');
-        });
-
-    Route::middleware('can:manage-promotions')->prefix('admin/promotions')->name('admin.promotions.')
-        ->controller(AdminPromotionController::class)->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::get('/new', 'create')->name('create');
-            Route::post('/', 'store')->name('store');
-            Route::get('/{promotionId}/edit', 'edit')->whereNumber('promotionId')->name('edit');
-            Route::patch('/{promotionId}', 'update')->whereNumber('promotionId')->name('update');
-            Route::get('/{promotionId}/delete', 'confirmDelete')->whereNumber('promotionId')->name('confirm-delete');
-            Route::delete('/{promotionId}', 'destroy')->whereNumber('promotionId')->name('destroy');
-        });
-
-    Route::middleware(['can:manage-roles', 'cache.headers:private;no_store'])
-        ->prefix('admin/users')->name('admin.users.')->controller(AdminRoleController::class)
-        ->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::get('/{userId}/role', 'edit')->whereNumber('userId')->name('role.edit');
-            Route::patch('/{userId}/role', 'update')->whereNumber('userId')
-                ->middleware('throttle:10,1,trytravel-role-change')->name('role.update');
-        });
-
-    Route::middleware(['can:moderate-reviews', 'cache.headers:private;no_store'])
-        ->prefix('admin/reviews')->name('admin.reviews.')->controller(AdminReviewController::class)
-        ->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::patch('/{reviewId}', 'update')->whereNumber('reviewId')->name('update');
-        });
-
-    Route::middleware(['can:manage-contact-messages', 'cache.headers:private;no_store'])
-        ->prefix('admin/contacts')->name('admin.contacts.')->controller(AdminContactController::class)
-        ->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::get('/{messageId}', 'show')->whereNumber('messageId')->name('show');
-        });
 });
+
+Route::prefix('admin')->name('admin.')
+    ->middleware(['auth', 'auth.session', 'can:access-admin', 'cache.headers:private;no_store'])
+    ->group(function () {
+        Route::middleware('can:manage-bookings')
+            ->prefix('bookings')->name('bookings.')->controller(AdminBookingController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{bookingId}', 'show')->whereNumber('bookingId')->name('show');
+                Route::patch('/{bookingId}', 'confirm')->whereNumber('bookingId')->name('confirm');
+            });
+
+        Route::middleware('can:manage-catalog')->prefix('tours')->name('tours.')
+            ->controller(AdminTourController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/new', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{tourId}/edit', 'edit')->whereNumber('tourId')->name('edit');
+                Route::patch('/{tourId}', 'update')->whereNumber('tourId')->name('update');
+                Route::get('/{tourId}/archive', 'confirmArchive')->whereNumber('tourId')->name('confirm-archive');
+                Route::delete('/{tourId}', 'archive')->whereNumber('tourId')->name('archive');
+            });
+
+        Route::middleware('can:manage-promotions')->prefix('promotions')->name('promotions.')
+            ->controller(AdminPromotionController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/new', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{promotionId}/edit', 'edit')->whereNumber('promotionId')->name('edit');
+                Route::patch('/{promotionId}', 'update')->whereNumber('promotionId')->name('update');
+                Route::get('/{promotionId}/delete', 'confirmDelete')->whereNumber('promotionId')->name('confirm-delete');
+                Route::delete('/{promotionId}', 'destroy')->whereNumber('promotionId')->name('destroy');
+            });
+
+        Route::middleware('can:manage-roles')
+            ->prefix('users')->name('users.')->controller(AdminRoleController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{userId}/role', 'edit')->whereNumber('userId')->name('role.edit');
+                Route::patch('/{userId}/role', 'update')->whereNumber('userId')
+                    ->middleware('throttle:10,1,trytravel-role-change')->name('role.update');
+            });
+
+        Route::middleware('can:moderate-reviews')
+            ->prefix('reviews')->name('reviews.')->controller(AdminReviewController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::patch('/{reviewId}', 'update')->whereNumber('reviewId')->name('update');
+            });
+
+        Route::middleware('can:manage-contact-messages')
+            ->prefix('contacts')->name('contacts.')->controller(AdminContactController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{messageId}', 'show')->whereNumber('messageId')->name('show');
+            });
+    });

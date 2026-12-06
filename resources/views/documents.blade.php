@@ -57,7 +57,7 @@
                 <div class="contact-field">
                     <div class="contact-field-row">
                         <span class="contact-label">Телефон</span>
-                        <div class="contact-value">{{ auth()->user()->phone }}</div>
+                        <div class="contact-value">{{ $user->phone }}</div>
                     </div>
                     <p class="contact-hint">Для бронирования и оперативной связи по вопросам брони</p>
                 </div>
@@ -65,9 +65,9 @@
                 <div class="contact-field">
                     <div class="contact-field-row">
                         <span class="contact-label">Электронная почта</span>
-                        <div class="contact-value">{{ auth()->user()->email }}</div>
+                        <div class="contact-value">{{ $user->email }}</div>
                     </div>
-                    <p class="contact-hint"><a class="site-action-button" href="{{ route('profile.edit') }}">Изменить контактные данные</a></p>
+                    <p><a class="site-action-button" href="{{ route('profile.edit') }}">Изменить контактные данные</a></p>
                 </div>
             </div>
 
@@ -78,36 +78,46 @@
                 </div>
 
                 @if (session('document_status'))
-                    <p role="status">{{ session('document_status') }}</p>
+                    <p class="document-status" role="status">{{ session('document_status') }}</p>
                 @endif
 
-                @forelse ($documents as $document)
-                    <article class="document-card">
-                        <h4>{{ $document->document_type }}</h4>
-                        <dl>
-                            @if ($document->series !== null)
-                                <dt>Серия</dt>
-                                <dd>{{ $document->series }}</dd>
-                            @endif
-                            <dt>Номер</dt>
-                            <dd>{{ $document->number }}</dd>
-                            @if ($document->issued_at)
-                                <dt>Дата выдачи</dt>
-                                <dd>{{ \Illuminate\Support\Carbon::parse($document->issued_at)->format('d.m.Y') }}</dd>
-                            @endif
-                            @if ($document->expires_at)
-                                <dt>Действителен до</dt>
-                                <dd>{{ \Illuminate\Support\Carbon::parse($document->expires_at)->format('d.m.Y') }}</dd>
-                            @endif
-                        </dl>
-                        <div class="document-actions">
-                            <a href="{{ route('documents.edit', $document->document_id) }}">Редактировать</a>
-                            <a href="{{ route('documents.confirm-delete', $document->document_id) }}">Удалить</a>
-                        </div>
-                    </article>
-                @empty
-                    <p>У тебя пока нет сохранённых документов.</p>
-                @endforelse
+                <div class="document-list">
+                    @forelse ($documents as $document)
+                        <article class="document-card">
+                            <h4>{{ $document->document_type }}</h4>
+                            <dl>
+                                @if ($document->series !== null)
+                                    <div>
+                                        <dt>Серия</dt>
+                                        <dd>{{ $document->series }}</dd>
+                                    </div>
+                                @endif
+                                <div>
+                                    <dt>Номер</dt>
+                                    <dd>{{ $document->number }}</dd>
+                                </div>
+                                @if ($document->issued_at)
+                                    <div>
+                                        <dt>Дата выдачи</dt>
+                                        <dd><time datetime="{{ $document->issued_at }}">{{ \Illuminate\Support\Carbon::parse($document->issued_at)->format('d.m.Y') }}</time></dd>
+                                    </div>
+                                @endif
+                                @if ($document->expires_at)
+                                    <div>
+                                        <dt>Действителен до</dt>
+                                        <dd><time datetime="{{ $document->expires_at }}">{{ \Illuminate\Support\Carbon::parse($document->expires_at)->format('d.m.Y') }}</time></dd>
+                                    </div>
+                                @endif
+                            </dl>
+                            <div class="document-actions">
+                                <a class="document-action" href="{{ route('documents.edit', $document->document_id) }}">Редактировать</a>
+                                <a class="document-action document-action-danger" href="{{ route('documents.confirm-delete', $document->document_id) }}">Удалить</a>
+                            </div>
+                        </article>
+                    @empty
+                        <p class="document-empty">У тебя пока нет сохранённых документов.</p>
+                    @endforelse
+                </div>
             </section>
         </div>
     </section>

@@ -48,38 +48,6 @@
         <h1 class="section-title">Контакты</h1>
         
         <div class="contacts-content">
-            <section id="agency-contact" class="contact-panel" aria-labelledby="agency-contact-title">
-                <h2 id="agency-contact-title">Написать в агентство</h2>
-                @if (session('contact_status'))
-                    <p class="contact-status" role="status">{{ session('contact_status') }}</p>
-                @endif
-                @php($contactValues = array_filter(session()->getOldInput(), 'is_string'))
-                <form action="{{ route('contacts.store') }}" method="post" class="contact-form">
-                    @csrf
-                    <div class="contact-fields">
-                        <div>
-                            <label for="contact-name">Имя</label>
-                            <input id="contact-name" name="name" value="{{ $contactValues['name'] ?? '' }}" autocomplete="name" maxlength="100" required
-                                @error('name') aria-invalid="true" aria-describedby="contact-name-error" @enderror>
-                            @error('name') <p class="contact-error" id="contact-name-error" role="alert">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="contact-email">Email для ответа</label>
-                            <input id="contact-email" name="email" type="email" value="{{ $contactValues['email'] ?? '' }}" autocomplete="email" maxlength="254" required
-                                @error('email') aria-invalid="true" aria-describedby="contact-email-error" @enderror>
-                            @error('email') <p class="contact-error" id="contact-email-error" role="alert">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
-                    <div>
-                        <label for="contact-message">Сообщение</label>
-                        <textarea id="contact-message" name="message" rows="4" maxlength="2000" required
-                            @error('message') aria-invalid="true" aria-describedby="contact-message-error" @enderror>{{ $contactValues['message'] ?? '' }}</textarea>
-                        @error('message') <p class="contact-error" id="contact-message-error" role="alert">{{ $message }}</p> @enderror
-                    </div>
-                    <button class="site-action-button contact-submit" type="submit">Отправить обращение</button>
-                </form>
-            </section>
-
             <div class="address-info">
                 <p class="contacts-intro">Будем рады видеть вас в нашем центральном офисе!</p>
                 <p><strong>Адрес:</strong> Станция метро: Тульская г. Томск, ул. Большая Тулевская, д. 3</p>
@@ -106,6 +74,37 @@
                     <li>Для агентов: <a href="mailto:trytravelagent@gmail.com">trytravelagent@gmail.com</a></li>
                 </ul>
             </div>
+
+            <section id="agency-contact" class="contact-panel" aria-labelledby="agency-contact-title">
+                <h2 id="agency-contact-title">Написать в агентство</h2>
+                @if (session('contact_status'))
+                    <p class="contact-status" role="status">{{ session('contact_status') }}</p>
+                @endif
+                <form action="{{ route('contacts.store') }}" method="post" class="contact-form">
+                    @csrf
+                    <div class="contact-fields">
+                        <div>
+                            <label for="contact-name">Имя</label>
+                            <input id="contact-name" name="name" value="{{ $contactValues['name'] ?? '' }}" autocomplete="name" maxlength="100" required
+                                @error('name') aria-invalid="true" aria-describedby="contact-name-error" @enderror>
+                            @error('name') <p class="contact-error" id="contact-name-error" role="alert">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="contact-email">Email для ответа</label>
+                            <input id="contact-email" name="email" type="email" value="{{ $contactValues['email'] ?? '' }}" autocomplete="email" maxlength="254" required
+                                @error('email') aria-invalid="true" aria-describedby="contact-email-error" @enderror>
+                            @error('email') <p class="contact-error" id="contact-email-error" role="alert">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                    <div>
+                        <label for="contact-message">Сообщение</label>
+                        <textarea id="contact-message" name="message" rows="4" maxlength="2000" required
+                            @error('message') aria-invalid="true" aria-describedby="contact-message-error" @enderror>{{ $contactValues['message'] ?? '' }}</textarea>
+                        @error('message') <p class="contact-error" id="contact-message-error" role="alert">{{ $message }}</p> @enderror
+                    </div>
+                    <button class="site-action-button contact-submit" type="submit">Отправить обращение</button>
+                </form>
+            </section>
         </div>
     </section>
 

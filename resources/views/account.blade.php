@@ -46,7 +46,7 @@
 
     <section class="section personal-account-section">
         <h2 class="section-title">Личный кабинет</h2>
-        <p class="section-title">{{ auth()->user()->first_name }} {{ auth()->user()->last_name }}</p>
+        <p class="section-title">{{ $user->first_name }} {{ $user->last_name }}</p>
         
         @include('account-tabs')
 

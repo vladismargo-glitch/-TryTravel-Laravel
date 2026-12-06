@@ -105,7 +105,7 @@
     gap: 8px;
 }
 
-.search-dates label { color: #fff; font-size: 13px; }
+.search-dates label { color: #fff; font-size: 13px; font-weight: 400; }
 .search-dates input {
     display: block;
     width: 100%;

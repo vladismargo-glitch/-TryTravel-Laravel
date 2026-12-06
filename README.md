@@ -31,6 +31,8 @@ php artisan db:seed
 
 ## Поиск туров
 
+При отправке новой заявки клиент получает письмо с её номером, туром, датой вылета и ссылкой на личный кабинет. Заявка ожидает подтверждения администратора. С `MAIL_MAILER=log` письмо записывается в журнал Laravel. Для доставки на почту настройте SMTP так же, как для восстановления пароля.
+
 После импорта схемы можно добавить демонстрационные предложения командой `php artisan db:seed --class=TourCatalogSeeder`. Она переносит карточки из макета TryTravel с демонстрационными датами и сохраняет существующие записи.
 
 Характеристики отелей в дополнительных карточках сверены с официальными страницами [Hilton в Стамбуле](https://www.hilton.com/en/locations/turkiye/istanbul/), [Hilton в Дубае](https://www.hilton.com/en/p/discover-travel/emea/dubai/), [Marriott на Пхукете](https://www.marriott.com/en-us/destinations/thailand/phuket.mi) и [Marriott на Красном море](https://www.emea.marriott.com/en/travel-tips/the-most-unforgettable-resorts-on-egypts-red-sea-coast). Условия пакетов вымышлены для демонстрации.

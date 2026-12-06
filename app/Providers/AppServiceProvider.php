@@ -16,6 +16,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('trytravel-web', fn (Request $request): Limit => Limit::perMinute(120)->by($request->ip()));
 
         $isAdmin = fn (User $user): bool => (int) $user->role_id === User::ADMIN_ROLE;
+        Gate::define('access-admin', $isAdmin);
         Gate::define('manage-catalog', $isAdmin);
         Gate::define('manage-bookings', $isAdmin);
         Gate::define('manage-promotions', $isAdmin);

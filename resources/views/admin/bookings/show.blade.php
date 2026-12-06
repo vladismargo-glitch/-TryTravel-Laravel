@@ -34,7 +34,7 @@
         </div>
     </dl>
 
-    @if (! $booking->checking && \App\Queries\TourCards::isBookable($booking))
+    @if ($canConfirm)
         <form class="auth-form" method="post" action="{{ route('admin.bookings.confirm', $booking->booking_id) }}">
             @csrf
             @method('PATCH')

@@ -75,12 +75,22 @@ class SecurityTest extends TestCase
         $this->get('/')->assertTooManyRequests()->assertHeader('Retry-After');
     }
 
-    public function test_customer_cannot_access_admin_bookings(): void
+    public function test_admin_routes_require_login_and_admin_access(): void
     {
+        $routes = ['/admin/bookings', '/admin/tours', '/admin/promotions', '/admin/users', '/admin/reviews', '/admin/contacts'];
+        foreach ($routes as $route) {
+            $this->get($route)->assertRedirect('/login.html');
+        }
+
         $customer = new User(['role_id' => User::CUSTOMER_ROLE]);
         $customer->user_id = 1;
         $customer->password_hash = 'test-hash';
 
-        $this->actingAs($customer)->get('/admin/bookings')->assertForbidden();
+        $this->actingAs($customer);
+        foreach ($routes as $route) {
+            $this->get($route)->assertForbidden();
+        }
+        $this->patch('/admin/bookings/1')->assertForbidden();
+        $this->patch('/admin/users/1/role')->assertForbidden();
     }
 }

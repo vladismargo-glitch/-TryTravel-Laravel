@@ -42,6 +42,7 @@
                     <input class="auth-input" type="{{ $type }}" id="{{ $field }}" name="{{ $field }}"
                         value="{{ is_scalar($value) ? $value : '' }}" required
                         @if ($limit) maxlength="{{ $limit }}" @endif
+                        @if ($field === 'departure_date') min="{{ $earliestDeparture }}" @endif
                         @if ($field === 'nights') min="1" max="65535" @endif
                         @if ($field === 'price') inputmode="decimal" @endif
                         @if ($errors->has($field)) aria-invalid="true" @endif>

@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="css/common.css">
     <link rel="stylesheet" href="{{ asset($section === 'newyear' ? 'css/newyear-tours.css' : 'css/hot-tours.css') }}">
     <link rel="stylesheet" href="{{ asset('css/tour-search.css') }}">
+    <script src="{{ asset('js/departure-dates.js') }}" defer></script>
 </head>
 <body>
     <div class="top-bar">
@@ -78,8 +79,8 @@
                             <option value="{{ $value }}" @selected($scope === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
-                    <label>Вылет от <input type="date" name="departure_from" value="{{ $filters['departure_from'] ?? '' }}"></label>
-                    <label>Вылет до <input type="date" name="departure_to" value="{{ $filters['departure_to'] ?? '' }}"></label>
+                    <label>Вылет от <input type="date" name="departure_from" min="{{ $earliestDeparture }}" value="{{ $filters['departure_from'] ?? '' }}"></label>
+                    <label>Вылет до <input type="date" name="departure_to" min="{{ $filters['departure_from'] ?? $earliestDeparture }}" value="{{ $filters['departure_to'] ?? '' }}"></label>
                     <select name="guests" aria-label="Состав туристов">
                         <option value="">Любой состав</option>
                         @foreach ($guestOptions as $value => $label)

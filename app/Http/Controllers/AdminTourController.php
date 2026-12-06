@@ -100,6 +100,7 @@ class AdminTourController extends Controller
             'categories' => DB::table('tour_categories')->orderBy('name')->get(),
             'images' => DB::table('tours')->where('image_url', 'like', 'images/%')
                 ->distinct()->orderBy('image_url')->pluck('image_url'),
+            'earliestDeparture' => today('Asia/Tomsk')->toDateString(),
         ]);
     }
 
@@ -111,7 +112,7 @@ class AdminTourController extends Controller
             'country' => ['required', 'string', 'max:100'],
             'destination' => ['required', 'string', 'max:150'],
             'departure_city' => ['required', 'string', 'max:100'],
-            'departure_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:1000-01-01'],
+            'departure_date' => ['bail', 'required', 'date_format:Y-m-d', 'after_or_equal:'.today('Asia/Tomsk')->toDateString()],
             'nights' => ['required', 'integer', 'between:1,65535'],
             'meal_plan' => ['required', 'string', 'max:80'],
             'price' => ['required', 'string', 'regex:/\A[0-9]{1,10}(?:[.,][0-9]{1,2})?\z/'],
@@ -130,7 +131,7 @@ class AdminTourController extends Controller
             'category_id.integer' => 'Выбери категорию из списка.',
             'category_id.exists' => 'Выбери категорию из списка.',
             'departure_date.date_format' => 'Проверь дату вылета.',
-            'departure_date.after_or_equal' => 'Проверь год вылета.',
+            'departure_date.after_or_equal' => 'Дата вылета не может быть раньше сегодняшнего дня.',
             'nights.integer' => 'Укажи количество ночей целым числом.',
             'nights.between' => 'Количество ночей должно быть от :min до :max.',
             'price.regex' => 'Укажи цену числом от 0 до 9 999 999 999,99, с точностью до копеек.',

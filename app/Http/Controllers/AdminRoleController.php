@@ -18,19 +18,23 @@ class AdminRoleController extends Controller
 
     public function index(Request $request): View|RedirectResponse
     {
+        $adminId = $request->user()->getKey();
         $users = DB::table('users')->join('roles', 'roles.role_id', '=', 'users.role_id')
             ->orderBy('users.last_name')->orderBy('users.first_name')->orderBy('users.user_id')
             ->paginate(12, ['users.user_id', 'users.first_name', 'users.last_name',
-                'users.email', 'users.role_id', 'roles.name as role']);
+                'users.email', 'users.role_id', 'roles.name as role'])
+            ->through(function (object $user) use ($adminId): object {
+                $user->isSelf = (string) $user->user_id === (string) $adminId;
+                $user->isAdmin = (int) $user->role_id === User::ADMIN_ROLE;
+
+                return $user;
+            });
 
         if ($users->currentPage() > $users->lastPage()) {
             return redirect()->to($users->url($users->lastPage()));
         }
 
-        return view('admin.users.index', [
-            'users' => $users,
-            'adminId' => $request->user()->getKey(),
-        ]);
+        return view('admin.users.index', ['users' => $users]);
     }
 
     public function edit(Request $request, string $userId): View

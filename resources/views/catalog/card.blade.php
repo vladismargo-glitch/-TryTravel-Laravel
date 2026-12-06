@@ -23,7 +23,7 @@
                     <span><img src="{{ asset('images/Eda.png') }}" alt="" class="departure-icon">{{ $tour->meal_plan }}</span>
                 </div>
                 @if (! $tour->archived_at)
-                    <a class="tour-details-link" href="{{ route('tours.show', $tour->tour_id) }}">Подробнее о туре</a>
+                    <a class="comparison-button tour-details-link" href="{{ route('tours.show', $tour->tour_id) }}">Подробнее о туре</a>
                 @endif
             </div>
             <div class="tour-pricing">
@@ -31,15 +31,17 @@
                     <div class="price-label">Цена</div>
                     <div class="price-value">{{ number_format((float) $tour->price, fmod((float) $tour->price, 1) ? 2 : 0, ',', ' ') }} ₽</div>
                 </div>
-                @if (\App\Queries\TourCards::isBookable($tour))
+                @if ($tour->bookable)
                     <a class="tour-select-btn booking-link" href="{{ route('bookings.create', ['tourId' => $tour->tour_id]) }}">
                         Оформить заявку
                     </a>
                 @endif
-                @include('catalog.favorite-button')
-                @if ($showComparison ?? false)
-                    @include('catalog.comparison-button')
-                @endif
+                <div class="tour-card-actions">
+                    @include('catalog.favorite-button')
+                    @if ($showComparison ?? false)
+                        @include('catalog.comparison-button')
+                    @endif
+                </div>
             </div>
         </div>
     </div>

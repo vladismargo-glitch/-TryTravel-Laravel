@@ -12,6 +12,14 @@ class TourCards
         return $tour->archived_at === null && $tour->departure_date >= today('Asia/Tomsk')->toDateString();
     }
 
+    public static function forDisplay(object $tour, array $comparisonIds = []): object
+    {
+        $tour->bookable = self::isBookable($tour);
+        $tour->selectedForComparison = in_array((string) $tour->tour_id, $comparisonIds, true);
+
+        return $tour;
+    }
+
     public static function query(): Builder
     {
         $ratings = DB::table('tour_reviews')
